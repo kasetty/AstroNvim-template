@@ -1,5 +1,3 @@
-if true then return {} end -- WARN: REMOVE THIS LINE TO ACTIVATE THIS FILE
-
 -- AstroUI provides the basis for configuring the AstroNvim User Interface
 -- Configuration documentation can be found with `:h astroui`
 -- NOTE: We highly recommend setting up the Lua Language Server (`:LspInstall lua_ls`)
@@ -11,15 +9,74 @@ return {
   ---@type AstroUIOpts
   opts = {
     -- change colorscheme
-    colorscheme = "astrodark",
+    --colorscheme = "astrodark",
+    colorscheme = "tokyonight",
+    -- AstroUI allows you to easily modify highlight groups easily for any and all colorschemes
     -- AstroUI allows you to easily modify highlight groups easily for any and all colorschemes
     highlights = {
-      init = { -- this table overrides highlights in all themes
-        -- Normal = { bg = "#000000" },
-      },
-      astrodark = { -- a table of overrides/changes when applying the astrotheme theme
-        -- Normal = { bg = "#000000" },
-      },
+      init = function()
+        -- highlight groups we want to KEEP as-is (including their bg)
+        local keep_names = {
+          "Visual",
+          "VisualNOS",
+          "ColorColumn",
+          "PmenuSel",
+          "MatchParen",
+          "QuickFixLine",
+          "NeoTreeCursorLine",
+        }
+
+        -- save their original definitions
+        local saved = {}
+        for _, name in ipairs(keep_names) do
+          local ok, hl = pcall(vim.api.nvim_get_hl, 0, { name = name, link = false })
+          if ok and hl and next(hl) ~= nil then saved[name] = hl end
+        end
+
+        -- make ALL highlight groups transparent (bg only)
+        for _, name in ipairs(vim.fn.getcompletion("", "highlight")) do
+          local ok, hl = pcall(vim.api.nvim_get_hl, 0, { name = name, link = false })
+          if ok and hl and next(hl) ~= nil then
+            ---@diagnostic disable-next-line: assign-type-mismatch
+            hl.bg = "none"
+            ---@diagnostic disable-next-line: assign-type-mismatch
+            hl.ctermbg = "none"
+            ---@diagnostic disable-next-line: param-type-mismatch
+            vim.api.nvim_set_hl(0, name, hl)
+          end
+        end
+
+        -- restore the useful groups (selection, search, etc.)
+        for name, hl in pairs(saved) do
+          vim.api.nvim_set_hl(0, name, hl)
+        end
+
+        vim.api.nvim_set_hl(0, "Search", { fg = "black", bg = "yellow" })
+        vim.api.nvim_set_hl(0, "IncSearch", { fg = "black", bg = "yellow" })
+        vim.api.nvim_set_hl(0, "CurSearch", { fg = "black", bg = "yellow" })
+        vim.api.nvim_set_hl(0, "Substitute", { fg = "black", bg = "yellow" })
+
+        -- Spectre Highlighting (Tokyonight tuned)
+        vim.api.nvim_set_hl(0, "SpectreSearch", { fg = "#e0af68", bg = "none" }) -- yellow
+        vim.api.nvim_set_hl(0, "SpectreReplace", { fg = "#f7768e", bg = "none" }) -- soft red
+        vim.api.nvim_set_hl(0, "SpectreReplaceWord", { fg = "#f7768e", bg = "none" }) -- soft red
+
+        vim.api.nvim_set_hl(0, "SpectreAdd", { fg = "#9ece6a", bg = "none" }) -- green
+        vim.api.nvim_set_hl(0, "SpectreDelete", { fg = "#ff9e64", bg = "none" }) -- orange (better contrast)
+        vim.api.nvim_set_hl(0, "SpectreChange", { fg = "#7aa2f7", bg = "none" }) -- blue
+
+        -- Set the color of the current entry in the Neotree
+        vim.api.nvim_set_hl(0, "NeoTreeCursorLine", { fg = "#faa2f7", bold = true })
+        --
+        -- Gitsigns colors (Tokyonight-ish)
+        vim.api.nvim_set_hl(0, "GitSignsAdd", { fg = "#9ece6a" }) -- green
+        vim.api.nvim_set_hl(0, "GitSignsChange", { fg = "#7aa2f7" }) -- blue
+        vim.api.nvim_set_hl(0, "GitSignsDelete", { fg = "#f7768e" }) -- red
+
+        -- Inline blame styling (subtle)
+        vim.api.nvim_set_hl(0, "GitSignsCurrentLineBlame", { fg = "#565f89", italic = true })
+        return {}
+      end,
     },
     -- Icons can be configured throughout the interface
     icons = {
