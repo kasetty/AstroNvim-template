@@ -1,6 +1,6 @@
 # AstroNvim Template
 
-**NOTE:** This is for AstroNvim v5+
+**NOTE:** This is for AstroNvim v7+
 
 A template for getting started with [AstroNvim](https://github.com/AstroNvim/AstroNvim)
 
@@ -27,7 +27,7 @@ You can also just clone this repository directly if you do not want to track you
 git clone https://github.com/<your_user>/<your_repository> ~/.config/nvim
 ```
 ```shell
-git clone https://github.com/kasetty/Astrovim-template ~/.config/nvim
+git clone https://github.com/kasetty/AstroNvim-template ~/.config/nvim
 ```
 
 #### Start Neovim
