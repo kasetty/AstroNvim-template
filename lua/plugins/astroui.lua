@@ -12,7 +12,6 @@ return {
     --colorscheme = "astrodark",
     colorscheme = "tokyonight",
     -- AstroUI allows you to easily modify highlight groups easily for any and all colorschemes
-    -- AstroUI allows you to easily modify highlight groups easily for any and all colorschemes
     highlights = {
       init = function()
         -- highlight groups we want to KEEP as-is (including their bg)
@@ -24,6 +23,10 @@ return {
           "MatchParen",
           "QuickFixLine",
           "NeoTreeCursorLine",
+          "StatusLine",
+          "StatusLineNC",
+          "StatusLineTerm",
+          "StatusLineTermNC",
         }
 
         -- save their original definitions
@@ -35,6 +38,7 @@ return {
 
         -- make ALL highlight groups transparent (bg only)
         for _, name in ipairs(vim.fn.getcompletion("", "highlight")) do
+          --print(name)
           local ok, hl = pcall(vim.api.nvim_get_hl, 0, { name = name, link = false })
           if ok and hl and next(hl) ~= nil then
             ---@diagnostic disable-next-line: assign-type-mismatch
